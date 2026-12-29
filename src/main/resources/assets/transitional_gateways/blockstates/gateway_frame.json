@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "transitional_gateways:block/gateway_frame" }
+  }
+}

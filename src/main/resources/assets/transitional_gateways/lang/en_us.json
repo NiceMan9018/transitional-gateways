@@ -1,0 +1,16 @@
+{
+  "itemGroup.transitional_gateways": "Transitional Gateways",
+  "block.transitional_gateways.gateway_frame": "Gateway Frame",
+  "item.transitional_gateways.gateway_key": "Gateway Key",
+  "tooltip.transitional_gateways.unmarked": "Use on a complete gateway frame to mark it",
+  "tooltip.transitional_gateways.marked": "Marked: %s at %s. Use on a second frame of the same size to link",
+  "message.transitional_gateways.incomplete": "Not a complete gateway frame (an empty rectangle, 1–21 wide and 2–21 high, framed on all four sides)",
+  "message.transitional_gateways.already_linked": "This gateway is already linked",
+  "message.transitional_gateways.marked": "Gateway marked. Use the key on a second frame to link them",
+  "message.transitional_gateways.same_frame": "That is the gateway you marked. Use the key on a different frame",
+  "message.transitional_gateways.size_mismatch": "Linked gateways must be the same size",
+  "message.transitional_gateways.mark_gone": "The marked gateway is gone or already linked; mark cleared",
+  "message.transitional_gateways.mark_cleared": "Mark cleared",
+  "message.transitional_gateways.linked": "Gateways linked",
+  "message.transitional_gateways.broken": "A gateway was broken; its link is gone"
+}

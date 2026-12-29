@@ -1,0 +1,88 @@
+name: Crash
+description: The game closes, freezes for good or doesn't start
+labels: [bug, crash]
+body:
+  - type: textarea
+    id: when
+    attributes:
+      label: "What happens?"
+      description: "Does it crash while starting, while joining a world, or in the game? What did you do just before?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can we make it crash?"
+      description: "Step by step, if you can. If it only happened once or you don't know, write that."
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: input
+    id: minecraft
+    attributes:
+      label: "Version of Minecraft"
+      placeholder: "1.21.1"
+    validations:
+      required: true
+  - type: input
+    id: neoforge
+    attributes:
+      label: "Version of NeoForge"
+      placeholder: "21.1.x"
+    validations:
+      required: true
+  - type: input
+    id: gateways
+    attributes:
+      label: "Version of Transitional Gateways"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version of Aetherion Core"
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: "Singleplayer or server?"
+      placeholder: "singleplayer, or a server with several players"
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: "Mods involved"
+      description: "Which mods does it need to crash? Take out half of your other mods, try again, and repeat with the half that still crashes. If it also crashes with only Aetherion and Gateways, write that. If you couldn't find out, name the modpack and its version."
+      placeholder: "only Aetherion and Gateways, or: also the mod and its version"
+    validations:
+      required: true
+  - type: input
+    id: pack
+    attributes:
+      label: "Shader pack"
+      placeholder: "none, Overclocked, Complementary Reimagined ..."
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: "Graphics card and system"
+      placeholder: "NVIDIA RTX 4050, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: "Crash report"
+      description: "Drag the newest file from the folder crash-reports in here. If the game made none, write \"none\". It can contain your user name; take it out if you don't want it public."
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: "Log"
+      description: "Drag the file logs/latest.log in here, from right after it happened and before you start the game again. It can contain your user name; take it out if you don't want it public."
+    validations:
+      required: true

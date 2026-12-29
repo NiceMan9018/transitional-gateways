@@ -1,0 +1,88 @@
+name: Bug report
+description: Something looks wrong or is slow
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happens?"
+      description: "And what did you expect? A screenshot or a short video helps a lot."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can we make it happen?"
+      description: "Step by step, if you can. If it only happened once or you don't know, write that."
+      placeholder: "1. ...\n2. ..."
+    validations:
+      required: true
+  - type: input
+    id: minecraft
+    attributes:
+      label: "Version of Minecraft"
+      placeholder: "1.21.1"
+    validations:
+      required: true
+  - type: input
+    id: neoforge
+    attributes:
+      label: "Version of NeoForge"
+      placeholder: "21.1.x"
+    validations:
+      required: true
+  - type: input
+    id: gateways
+    attributes:
+      label: "Version of Transitional Gateways"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version of Aetherion Core"
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: "Singleplayer or server?"
+      placeholder: "singleplayer, or a server with several players"
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: "Mods involved"
+      description: "Does it also happen with only Aetherion and Gateways? If not, which other mods does it need? If you couldn't find out, name the modpack and its version."
+      placeholder: "only Aetherion and Gateways, or: also the mod and its version"
+    validations:
+      required: true
+  - type: input
+    id: pack
+    attributes:
+      label: "Shader pack"
+      placeholder: "none, Overclocked, Complementary Reimagined ..."
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: "Graphics card and system"
+      placeholder: "NVIDIA RTX 4050, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: "Crash report"
+      description: "Needed even if the game didn't crash, because it lists your mods, versions and hardware. Save and leave your world, then hold F3 and C in the main menu for about 10 seconds. The game closes and puts the file into the folder crash-reports. Drag it in here. It can contain your user name; take it out if you don't want it public."
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: "Log"
+      description: "Drag the file logs/latest.log in here, from right after it happened and before you start the game again. It can contain your user name; take it out if you don't want it public."
+    validations:
+      required: true

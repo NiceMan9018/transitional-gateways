@@ -1,0 +1,157 @@
+// The tests in the game (src/selftest). They look into Aetherion Core's engine, so they don't go into the jar, and need
+// Aetherion Core in the local Maven repository: `./gradlew publishToMavenLocal` in its project.
+
+// `-Pgl33` runs the self-tests on OpenGL 3.3, as strictly as a newer graphics card allows: a real 3.3 context, and LWJGL
+// hides every function that came later. The same switch as in Aetherion's build, which says more about it.
+def gl33 = providers.gradleProperty('gl33').isPresent()
+// The extensions OpenGL 4.0 to 4.6 are made of (as LWJGL 3.3.3 lists them), and a few newer ones Aetherion knows.
+def newerThanGl33 = '''
+    ARB_draw_buffers_blend ARB_draw_indirect ARB_gpu_shader5 ARB_gpu_shader_fp64 ARB_sample_shading ARB_shader_subroutine
+    ARB_tessellation_shader ARB_texture_buffer_object_rgb32 ARB_texture_cube_map_array ARB_texture_gather ARB_texture_query_lod
+    ARB_transform_feedback2 ARB_transform_feedback3
+    ARB_ES2_compatibility ARB_get_program_binary ARB_separate_shader_objects ARB_shader_precision ARB_vertex_attrib_64bit
+    ARB_viewport_array
+    ARB_base_instance ARB_compressed_texture_pixel_storage ARB_conservative_depth ARB_internalformat_query
+    ARB_map_buffer_alignment ARB_shader_atomic_counters ARB_shader_image_load_store ARB_shading_language_420pack
+    ARB_shading_language_packing ARB_texture_compression_bptc ARB_texture_storage ARB_transform_feedback_instanced
+    ARB_ES3_compatibility ARB_arrays_of_arrays ARB_clear_buffer_object ARB_compute_shader ARB_copy_image ARB_debug_output
+    ARB_explicit_uniform_location ARB_fragment_layer_viewport ARB_framebuffer_no_attachments ARB_internalformat_query2
+    ARB_invalidate_subdata ARB_multi_draw_indirect ARB_program_interface_query ARB_robust_buffer_access_behavior
+    ARB_shader_image_size ARB_shader_storage_buffer_object ARB_stencil_texturing ARB_texture_buffer_range
+    ARB_texture_query_levels ARB_texture_storage_multisample ARB_texture_view ARB_vertex_attrib_binding EXT_debug_label KHR_debug
+    ARB_buffer_storage ARB_clear_texture ARB_enhanced_layouts ARB_multi_bind ARB_query_buffer_object
+    ARB_texture_mirror_clamp_to_edge ARB_texture_stencil8 ARB_vertex_type_10f_11f_11f_rev
+    ARB_ES3_1_compatibility ARB_clip_control ARB_conditional_render_inverted ARB_cull_distance ARB_derivative_control
+    ARB_direct_state_access ARB_get_texture_sub_image ARB_shader_texture_image_samples ARB_texture_barrier
+    KHR_context_flush_control KHR_robustness
+    ARB_gl_spirv ARB_indirect_parameters ARB_pipeline_statistics_query ARB_polygon_offset_clamp ARB_shader_atomic_counter_ops
+    ARB_shader_draw_parameters ARB_shader_group_vote ARB_spirv_extensions ARB_texture_filter_anisotropic
+    ARB_transform_feedback_overflow_query KHR_no_error
+    EXT_direct_state_access KHR_parallel_shader_compile ARB_parallel_shader_compile ARB_bindless_texture ARB_sparse_texture
+'''.split().collect { "GL_$it" }.join(',')
+
+repositories {
+    // Aetherion Core: `./gradlew publishToMavenLocal` in the Aetherion Core project.
+    mavenLocal()
+}
+
+sourceSets {
+    selftest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
+    }
+}
+
+dependencies {
+    runtimeOnly "com.NiceMan9018.AetherionCore:aetherion_core:${aetherion_version}"
+    selftestImplementation "com.NiceMan9018.AetherionCore:aetherion_core:${aetherion_version}"
+}
+
+neoForge {
+    addModdingDependenciesTo(sourceSets.selftest)
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.selftest)
+        }
+    }
+
+    runs {
+        // Boots into the "New World" save, builds and links two gateways (Overworld <-> Nether),
+        // checks streaming, rendering and walking through, then quits.
+        // Look for "[Gateways self-test] RESULT" in the log.
+        clientSelfTest {
+            client()
+            // -PgameXmx=<size>: with other memory
+            if (providers.gradleProperty('gameXmx').isPresent()) {
+                jvmArgument "-Xmx${providers.gradleProperty('gameXmx').get()}"
+            }
+            programArguments.addAll '--quickPlaySingleplayer', 'New World'
+            systemProperty 'gateways.selftest', 'true'
+            if (gl33) {
+                systemProperty 'org.lwjgl.opengl.extensionFilter', newerThanGl33
+            }
+            systemProperty 'aetherion.selftest.checkgl', 'true'
+            // A slow connection: -Plag=<milliseconds one way>
+            // Real shader packs too: -PpacksDir=<folder with packs>
+            systemProperty 'gateways.selftest.packs', providers.gradleProperty('packsDir').getOrElse('')
+            systemProperty 'gateways.selftest.lag', providers.gradleProperty('lag').getOrElse('0')
+        }
+
+        // Nether portals: lighting, linking, seeing and walking through; "[gateways-portaltest]" in the log.
+        portalSelfTest {
+            client()
+            // -PgameXmx=<size>: with other memory; -PgcLog=<file>: Java's log of its garbage collections
+            jvmArgument "-Xmx${providers.gradleProperty('gameXmx').getOrElse('2G')}"
+            if (providers.gradleProperty('gcLog').isPresent()) {
+                jvmArgument "-Xlog:gc*:file=${providers.gradleProperty('gcLog').get().replace(':', '\\:')}:uptime,time"
+            }
+            programArguments.addAll '--quickPlaySingleplayer', 'New World'
+            systemProperty 'gateways.portaltest', 'true'
+            if (gl33) {
+                systemProperty 'org.lwjgl.opengl.extensionFilter', newerThanGl33
+            }
+            systemProperty 'gateways.selftest.packs', providers.gradleProperty('packsDir').getOrElse('')
+            systemProperty 'gateways.selftest.lag', providers.gradleProperty('lag').getOrElse('0')
+            systemProperty 'aetherion.selftest.checkgl', 'true'
+        }
+
+        // The same for End portals, without a pack and with each of -PpacksDir.
+        endPortalSelfTest {
+            client()
+            jvmArgument '-Xmx2G'
+            programArguments.addAll '--quickPlaySingleplayer', 'New World'
+            systemProperty 'gateways.portaltest', 'true'
+            if (gl33) {
+                systemProperty 'org.lwjgl.opengl.extensionFilter', newerThanGl33
+            }
+            systemProperty 'gateways.portaltest.end', 'true'
+            systemProperty 'gateways.selftest.packs', providers.gradleProperty('packsDir').getOrElse('')
+            systemProperty 'gateways.selftest.lag', providers.gradleProperty('lag').getOrElse('0')
+            systemProperty 'aetherion.selftest.checkgl', 'true'
+        }
+
+        // A real dedicated server on this PC with a scripted second player; start it, then joinSelfTest.
+        // Needs an accepted Minecraft EULA (run/server/eula.txt).
+        serverSelfTest {
+            server()
+            gameDirectory = project.file('run/server')
+            programArgument '--nogui'
+            jvmArgument '-Xmx1536M'
+            systemProperty 'gateways.servertest', 'true'
+        }
+
+        joinSelfTest {
+            client()
+            jvmArgument '-Xmx2G'
+            programArguments.addAll '--quickPlayMultiplayer', '127.0.0.1:25565'
+            systemProperty 'gateways.jointest', 'true'
+            systemProperty 'aetherion.selftest.checkgl', 'true'
+            systemProperty 'gateways.selftest.lag', providers.gradleProperty('lag').getOrElse('0')
+        }
+    }
+}
+
+// -Pgl33: NeoForge opens the window with the newest OpenGL its config does not rule out. This is the folder the game is
+// played in too, so the entry goes again after the test, whether that worked or not.
+def windowConfig = project.file('run/config/fml.toml')
+def anyGl = 'earlyWindowSkipGLVersions = []'
+def onlyGl33 = 'earlyWindowSkipGLVersions = ["4.6", "4.5", "4.4", "4.3", "4.2", "4.1", "4.0"]'
+def gl33Off = tasks.register('gl33Off') {
+    doLast {
+        if (windowConfig.exists() && windowConfig.getText('UTF-8').contains(onlyGl33)) {
+            windowConfig.setText(windowConfig.getText('UTF-8').replace(onlyGl33, anyGl), 'UTF-8')
+        }
+    }
+}
+if (gl33) {
+    tasks.matching { it.name in ['runClientSelfTest', 'runPortalSelfTest', 'runEndPortalSelfTest'] }.configureEach {
+        finalizedBy gl33Off
+        doFirst {
+            def text = windowConfig.getText('UTF-8')
+            if (!text.contains(anyGl)) {
+                throw new GradleException("no '$anyGl' in $windowConfig: start the game once first")
+            }
+            windowConfig.setText(text.replace(anyGl, onlyGl33), 'UTF-8')
+        }
+    }
+}

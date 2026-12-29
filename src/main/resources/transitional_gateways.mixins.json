@@ -1,0 +1,32 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.NiceMan9018.TransitionalGateways.transitional_gateways.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractArrowAccessor",
+    "ChunkMapAccessor",
+    "ChunkMapMixin",
+    "EndPortalBlockMixin",
+    "EntityAccessor",
+    "ItemMixin",
+    "NetherPortalBlockMixin",
+    "PlayerChunkSenderAccessor",
+    "PlayerChunkSenderMixin",
+    "PlayerListMixin",
+    "ServerGamePacketListenerAccessor",
+    "ServerLevelMixin",
+    "ThrownTridentMixin",
+    "TrackedEntityMixin"
+  ],
+  "client": [
+    "BoatAccessor",
+    "CameraMixin",
+    "ClientPacketListenerMixin",
+    "GameRendererMixin",
+    "TheEndPortalRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
