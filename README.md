@@ -1,3 +1,5 @@
+![Transitional Gateways: a walk through four portals](art/gateways-banner.gif)
+
 # Transitional Gateways
 
 Portals you can see through and walk through, without a loading screen. Link any two places, in the same dimension or in different ones. For Minecraft 1.21.1 on NeoForge.
@@ -11,6 +13,7 @@ Portals you can see through and walk through, without a loading screen. Link any
 - **Gateways** link two frames that you build yourself, up to 21 blocks wide and 21 high.
 - **Nether portals** show the Nether, and you walk straight in. Lighting one also makes its other end.
 - **End portals** show the End, and you fall in high above the main island, with Slow Falling.
+- **Nether and End portals open from the middle** until the whole frame shows the other side. With Overclocked they also glow, purple or sea green.
 - **Mobs, items, arrows and boats** go through too.
 - **Light from both sides** blends at the portal with Aetherion's Overclocked shader pack.
 

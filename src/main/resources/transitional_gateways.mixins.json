@@ -24,6 +24,8 @@
     "CameraMixin",
     "ClientPacketListenerMixin",
     "GameRendererMixin",
+    "ModListInfoPanelMixin",
+    "ModListScreenMixin",
     "TheEndPortalRendererMixin"
   ],
   "injectors": {

@@ -127,6 +127,8 @@ public final class PortalSelfTest {
                 TestLag.install(mc.getConnection().getConnection());
                 if (SeamProbe.ENABLED) {
                     seamScript(mc);
+                } else if (OpeningProbe.ENABLED) {
+                    openingScript(mc);
                 } else if (END) {
                     endScript(mc);
                 } else if (PACKS.isEmpty()) {
@@ -165,6 +167,71 @@ public final class PortalSelfTest {
         at = index;
         ticks = 0;
         starting = server.submit(steps.get(index).start()); // not waited for: a busy server is not a slow frame
+    }
+
+    /** GATEWAYS_OPENING=1: only how portals open, without a pack and with each of -PpacksDir. */
+    private static void openingScript(Minecraft mc) {
+        BooleanSupplier wait = () -> false;
+        List<String> packs = new ArrayList<>(List.of(""));
+        if (!PACKS.isEmpty()) {
+            packs.addAll(copyPacks(mc));
+        }
+        int far = 100_000 + new java.util.Random().nextInt(2000) * 10_000;
+        step("home", () -> {
+            home = player().position();
+            homeLevel = player().serverLevel();
+            player().setGameMode(GameType.CREATIVE);
+            overworld.setWeatherParameters(100_000, 0, false, false);
+        }, wait, 5, () -> {
+        });
+        for (int i = 0; i < packs.size(); i++) {
+            String pack = packs.get(i);
+            boolean night = i % 2 == 0;
+            int x = far + i * 3000;
+            for (boolean end : new boolean[]{false, true}) {
+                String name = "opening " + i + (end ? " End" : " Nether");
+                step(name + " site", () -> {
+                    overworld.setDayTime(night ? 18000L : 6000L);
+                    site = new BlockPos(end ? x + 600 : x, Y, 0);
+                    fill(site.offset(-12, -1, -8), site.offset(14, -1, 16), Blocks.STONE);
+                    fill(site.offset(-12, 0, -8), site.offset(14, 8, 16), Blocks.AIR);
+                    if (end) {
+                        endFrame(site);
+                        fill(site.offset(1, 0, -4), site.offset(1, 2, -4), Blocks.STONE); // to look down from
+                        player().teleportTo(overworld, site.getX() + 1.5, Y + 3.0, -3.5, 0.0F, 38.0F);
+                    } else {
+                        a = frame(overworld, site.offset(0, 0, 5), 2, 3, true);
+                        player().teleportTo(overworld, site.getX() + 1.0, Y, 0.5, 0.0F, 0.0F);
+                    }
+                }, () -> mc.level.dimension() == Level.OVERWORLD && mc.level.getBlockState(site.offset(14, -1, 16)).is(Blocks.STONE), 400, () -> {
+                    if (!end && !pack.isEmpty()) {
+                        com.NiceMan9018.AetherionCore.aetherion_core.shader.ShaderPackManager.select(pack, m -> LOGGER.info("[gateways-portaltest] {}", m));
+                    }
+                });
+                step(name + " settled", () -> {
+                }, wait, pack.isEmpty() || end ? 50 : 200, () -> {
+                    if (!end) {
+                        OpeningProbe.start(a, name.replace(' ', '_'));
+                    }
+                });
+                step(name + " light", () -> {
+                    if (end) {
+                        a = lastEye(site, false);
+                        OpeningProbe.start(a, name.replace(' ', '_'));
+                    } else {
+                        light(a, false);
+                    }
+                }, () -> a != null && ClientPortals.isHidden(a), 1200, () -> {
+                });
+                step(name + " open", () -> {
+                }, wait, 40, () -> {
+                    OpeningProbe.end().forEach((what, ok) -> check(name + " " + pack + ": " + what, ok));
+                    check(name + ": no GL errors", PortalRenderer.glErrors == 0 && ownPackWorks());
+                });
+            }
+        }
+        step("home", () -> player().teleportTo(homeLevel, home.x, home.y, home.z, 0.0F, 0.0F), wait, 20,
+                () -> com.NiceMan9018.AetherionCore.aetherion_core.shader.ShaderPackManager.disable());
     }
 
     /** Natural land on both sides: through, turning round at once, back, and there and back without a stop. */

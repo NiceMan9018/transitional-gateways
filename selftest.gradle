@@ -155,3 +155,34 @@ if (gl33) {
         }
     }
 }
+
+// Each test goes to a new place far out in "New World", and that land piled up to 13 GB. So before a test, what lies more
+// than 10,000 blocks out there is deleted: "New World" in run/saves is for tests, nothing far out in it is kept.
+def testWorld = project.file('run/saves/New World')
+def tidyTestWorld = tasks.register('tidyTestWorld') {
+    doLast {
+        if (!new File(testWorld, 'level.dat').isFile()) {
+            return
+        }
+        int files = 0
+        long bytes = 0
+        for (dimension in ['', 'DIM-1/', 'DIM1/']) {
+            for (kind in ['region', 'entities', 'poi']) {
+                for (file in (new File(testWorld, dimension + kind).listFiles() ?: [])) {
+                    def place = file.name =~ /^r\.(-?\d+)\.(-?\d+)\.mca$/
+                    if (place.matches() && Math.max(Math.abs(place.group(1).toInteger()), Math.abs(place.group(2).toInteger())) > 20) {
+                        long size = file.length()
+                        if (file.delete()) {
+                            files++
+                            bytes += size
+                        }
+                    }
+                }
+            }
+        }
+        println "New World: ${files} files of earlier tests deleted (${bytes.intdiv(1048576)} MB)"
+    }
+}
+tasks.matching { it.name in ['runClientSelfTest', 'runPortalSelfTest', 'runEndPortalSelfTest'] }.configureEach {
+    dependsOn tidyTestWorld
+}

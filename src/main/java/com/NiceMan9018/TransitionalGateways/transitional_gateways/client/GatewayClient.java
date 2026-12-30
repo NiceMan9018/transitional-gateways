@@ -72,6 +72,7 @@ public final class GatewayClient {
         }
 
         PortalShape shape;
+        final PortalUnfolding unfolding;
         /** The far world is seen from in between, or may be in a moment: all of it is wanted, not what shows through the opening. */
         boolean around;
 
@@ -83,6 +84,9 @@ public final class GatewayClient {
             this.info = info;
             this.handle = handle;
             this.shape = shape;
+            this.unfolding = new PortalUnfolding(info.frame(), from != 0 || ClientPortals.isHidden(info.frame()));
+            handle.glow(PortalUnfolding.color(info.frame()));
+            handle.reveal(unfolding.open());
         }
     }
 
@@ -189,6 +193,16 @@ public final class GatewayClient {
         chunksArrived++;
     }
 
+    /** How far this one has opened, 0 to 1; -1 without a view. For the self-test. */
+    public static float opened(GatewayFrame frame) {
+        for (Open view : open.values()) {
+            if (view.info.frame().equals(frame)) {
+                return view.unfolding.open();
+            }
+        }
+        return -1.0F;
+    }
+
     public static int openViewports() {
         return open.size();
     }
@@ -268,7 +282,7 @@ public final class GatewayClient {
         }
 
         ClientPortals.tick(minecraft.level, open.values().stream().map(view -> view.info).toList(),
-                open.values().stream().filter(Open::showing).map(view -> view.info.frame())
+                open.values().stream().filter(view -> view.showing() && view.unfolding.done()).map(view -> view.info.frame())
                         .collect(Collectors.toSet()));
 
         boolean detached = !minecraft.options.getCameraType().isFirstPerson();
@@ -298,11 +312,20 @@ public final class GatewayClient {
             if (!view.handle.isOpen() || entity.level().dimension() != view.info.frame().dimension()) {
                 continue;
             }
-            PortalShape shape = CameraSide.shape(view.info, entity.getEyePosition(partialTick), camera.getPosition(), detached, view.showing() && !through);
+            boolean showing = view.showing();
+            view.unfolding.advance(showing, view.handle.isBuilt(), camera.getPosition());
+            boolean ready = showing && view.unfolding.done();
+            PortalShape shape = CameraSide.shape(view.info, entity.getEyePosition(partialTick), camera.getPosition(), detached, ready && !through);
+            if (shape instanceof PortalShape.Rect rect && rect.width() == view.info.frame().width() && rect.height() == view.info.frame().height()) {
+                shape = view.unfolding.place(rect);
+            } else {
+                view.unfolding.finish(); // the camera is in the opening or through it
+            }
+            view.handle.reveal(view.unfolding.open());
             if (shape instanceof PortalShape.Around) {
                 through = true;
             }
-            view.handle.opening(shape(view.info.frame(), true), view.showing());
+            view.handle.opening(shape(view.info.frame(), true), showing && view.unfolding.open() > 0.0F);
             if (!shape.equals(view.shape)) {
                 view.shape = shape;
                 view.handle.update(shape, transform(view.info));
