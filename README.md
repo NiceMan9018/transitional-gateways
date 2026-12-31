@@ -6,7 +6,7 @@ Portals you can see through and walk through, without a loading screen. Link any
 
 ![A Nether portal in a desert, with the Nether visible through it](docs/images/nether-portal.jpg)
 
-> **In development.** There is no release yet.
+> **Early test version.** Back up your worlds. Get it from the [releases page](../../releases). Most of the code was written with an AI assistant. So far it has only been tested on Windows.
 
 ## What it does
 
@@ -42,6 +42,11 @@ Sneak and use the key on a frame to clear a mark. Breaking a frame ends its link
 - Minecraft 1.21.1 with NeoForge 21.1
 - **Every player** needs this mod and [Aetherion Core](https://github.com/NiceMan9018/aetherion-core), which draws the views.
 - **A server** needs only this mod.
+
+## Install
+
+1. Download `transitional_gateways-0.1.0-beta.jar` from the [releases page](../../releases) and put it into the `mods` folder.
+2. Put `aetherion_core-0.1.0-beta.jar` from [Aetherion Core's releases](https://github.com/NiceMan9018/aetherion-core/releases) in there, too. Take out Sodium, Embeddium, Iris and Oculus: Aetherion doesn't start next to them.
 
 ## Settings
 

@@ -301,6 +301,8 @@ public final class GatewaySelfTest {
                 }
                 case BUILD -> {
                     check("gateway pair linked", GatewayData.get(server).all().size() == 2);
+                    check("Video Settings: Aetherion shows its page for portals with this mod",
+                            com.NiceMan9018.AetherionCore.aetherion_core.client.gui.options.VideoOptionPages.portalsPossible.getAsBoolean());
                     mc.player.setYRot(0.0F);
                     mc.player.setXRot(0.0F);
                     next(Step.STREAM);
