@@ -170,6 +170,7 @@ public final class GatewayClient {
             known = List.of(way); // the server's list follows
         }
         ClientCrossing.onLevelChanged(way);
+        ClientPortals.arrived(way.frame()); // before the views open: a hidden portal's view starts fully open
         arrived();
     }
 

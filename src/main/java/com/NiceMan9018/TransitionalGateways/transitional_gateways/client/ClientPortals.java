@@ -80,6 +80,16 @@ public final class ClientPortals {
         apply(next);
     }
 
+    /**
+     * The player has arrived out of {@code exit}. Other portals here were left out as the far ends of views that are gone now:
+     * they show their surface again, until views of their own open them.
+     */
+    static void arrived(GatewayFrame exit) {
+        Set<GatewayFrame> next = new HashSet<>(hidden);
+        next.removeIf(frame -> frame.dimension() == exit.dimension() && !frame.equals(exit));
+        apply(next);
+    }
+
     /** Before the far world is meshed for the first time. */
     static void opening(GatewayPayloads.GatewayInfo info) {
         if (info.target().hasPortalBlocks() && !hidden.contains(info.target())) {

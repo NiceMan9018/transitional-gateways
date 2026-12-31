@@ -45,8 +45,8 @@ Sneak and use the key on a frame to clear a mark. Breaking a frame ends its link
 
 ## Install
 
-1. Download `transitional_gateways-0.1.0-beta.jar` from the [releases page](../../releases) and put it into the `mods` folder.
-2. Put `aetherion_core-0.1.0-beta.jar` from [Aetherion Core's releases](https://github.com/NiceMan9018/aetherion-core/releases) in there, too. Take out Sodium, Embeddium, Iris and Oculus: Aetherion doesn't start next to them.
+1. Download `transitional_gateways-0.1.1-beta.jar` from the [releases page](../../releases) and put it into the `mods` folder.
+2. Put `aetherion_core-0.1.1-beta.jar` from [Aetherion Core's releases](https://github.com/NiceMan9018/aetherion-core/releases) in there, too. Take out Sodium, Embeddium, Iris and Oculus: Aetherion doesn't start next to them.
 
 ## Settings
 

@@ -1351,6 +1351,9 @@ public final class PortalSelfTest {
         }));
         step("jump", () -> {
             noDragon();
+            // Boats of earlier runs stay in the saved world and pile up under the way in, and an Enderman may hit whoever lands.
+            java.util.stream.StreamSupport.stream(end.getAllEntities().spliterator(), false)
+                    .filter(e -> e instanceof net.minecraft.world.entity.vehicle.Boat || e instanceof net.minecraft.world.entity.monster.EnderMan).toList().forEach(Entity::discard);
             player().setGameMode(GameType.SURVIVAL);
             player().setHealth(20.0F);
             player().teleportTo(overworld, a.center().x, Y + 3.0, a.center().z, 0.0F, 60.0F);
@@ -1358,9 +1361,9 @@ public final class PortalSelfTest {
         }, () -> mc.level.dimension() == Level.END, 200, () -> check("jump: in the End, without a loading screen",
                 mc.level.dimension() == Level.END && loadingScreens == 0));
         step("way down", () -> {
-        }, () -> ticks > 20 && mc.player.onGround(), 400, () -> {
+        }, () -> ticks > 20 && landed(mc), 400, () -> {
             check("way down: on the island, unhurt, after " + ticks + " ticks (" + mc.player.position() + ", health " + mc.player.getHealth() + ")",
-                    mc.player.onGround() && mc.player.getHealth() >= 20.0F && mc.player.getY() < 100.0 && mc.player.getY() > 40.0);
+                    mc.player.onGround() && mc.player.getHealth() >= 20.0F && mc.player.getY() < 80.0 && mc.player.getY() > 40.0);
             colours(mc, "end_landed");
         });
         step("others got down", () -> player().setGameMode(GameType.CREATIVE), wait, 5, () -> onServer(() -> {
@@ -1785,6 +1788,16 @@ public final class PortalSelfTest {
     }
 
     // ------------------------------------------------------------------ helpers
+
+    private static double fallY = Double.NaN;
+    private static int stillTicks;
+
+    /** On the ground and no longer moving down: just after a jump into the End the flag alone is true too early. */
+    private static boolean landed(Minecraft mc) {
+        stillTicks = mc.player.onGround() && Math.abs(mc.player.getY() - fallY) < 0.001 ? stillTicks + 1 : 0;
+        fallY = mc.player.getY();
+        return stillTicks >= 10;
+    }
 
     private static void step(String name, Runnable start, BooleanSupplier until, int ticks, Runnable then) {
         steps.add(new Step(name, start, until, ticks, then));
